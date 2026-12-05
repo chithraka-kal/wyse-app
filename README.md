@@ -22,7 +22,8 @@ Wyse categorizes your goals into distinct zones to prevent impulse spending and 
 
 - **Multi-User Authentication**: Secure user registration, sign-in, and session management powered by non-blocking asynchronous PBKDF2 (SHA-512) password hashing and HMAC-signed session cookies.
 - **Smart "Buy Next" Recommendation Engine**: Calculates the optimal next purchase based on item priority (Urgent, Normal, Low), funding progress percentage, tier weight, and item age.
-- **Full Item Editing & Management**: Inline creation, editing (name, price, priority, zone, URL, notes), zone promotion, quick fund additions, and item removal.
+- **Full Item Editing & Management**: Inline creation, editing (name, price, priority, zone, URL, notes), zone promotion, quick fund additions, direct item completion (with confirmation modal and optional price entry for unpriced items), and item removal.
+- **Completed Items Summary**: Displays the total count and total spend (`LKR`) of all completed items.
 - **Income Logging & Fund Allocation**: Log income or savings deposits and distribute funds across active savings goals manually or with AI assistance.
 - **AI-Powered Assistance (Google Gemini API)**:
   - **Categorization**: Auto-extracts item price and priority from natural language input.
@@ -59,6 +60,7 @@ Wyse - App/
 ├── components/
 │   ├── AddItemModal.tsx    # Create item modal
 │   ├── AllocateFundsModal.tsx # Income allocation modal
+│   ├── CompleteItemModal.tsx # Direct completion confirmation modal
 │   ├── EditItemModal.tsx   # Edit item modal
 │   ├── FundProgress.tsx    # Progress bar component
 │   └── ItemCard.tsx        # Flexible item card (Flash, Wishlist, Saving For)
