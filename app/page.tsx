@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import AddItemModal from "@/components/AddItemModal";
 import AllocateFundsModal from "@/components/AllocateFundsModal";
+import CompleteItemModal from "@/components/CompleteItemModal";
 import EditItemModal from "@/components/EditItemModal";
 import ItemCard from "@/components/ItemCard";
 import { getBuyNextItem } from "@/lib/buyNext";
@@ -23,6 +24,7 @@ export default function Home() {
   const [authLoading, setAuthLoading] = useState(true);
   const [showAddItem, setShowAddItem] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
+  const [completingItem, setCompletingItem] = useState<Item | null>(null);
   const [allocationAmount, setAllocationAmount] = useState<number | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -67,6 +69,11 @@ export default function Home() {
         .filter((item) => item.status === "done")
         .sort((a, b) => +new Date(b.addedAt) - +new Date(a.addedAt)),
     [items],
+  );
+
+  const completedSpend = useMemo(
+    () => completedItems.reduce((sum, item) => sum + (item.price || 0), 0),
+    [completedItems],
   );
 
   const totals = useMemo(() => {
@@ -255,6 +262,19 @@ export default function Home() {
       headers: {},
     });
 
+    await loadItems();
+  }
+
+  async function handleConfirmComplete(item: Item, price: number) {
+    await fetch(`/api/items/${item._id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status: "done", price, funded: price }),
+    });
+
+    setCompletingItem(null);
     await loadItems();
   }
 
@@ -466,6 +486,7 @@ export default function Home() {
                   onStartSaving={handleStartSaving}
                   onEdit={setEditingItem}
                   onRemove={handleRemove}
+                  onComplete={setCompletingItem}
                 />
               ))}
             </div>
@@ -485,6 +506,7 @@ export default function Home() {
                   onStartSaving={handleStartSaving}
                   onEdit={setEditingItem}
                   onRemove={handleRemove}
+                  onComplete={setCompletingItem}
                 />
               ))}
             </div>
@@ -499,6 +521,7 @@ export default function Home() {
                 onAddFunds={handleQuickAddFunds}
                 onEdit={setEditingItem}
                 onRemove={handleRemove}
+                onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
               <TierColumn
@@ -507,6 +530,7 @@ export default function Home() {
                 onAddFunds={handleQuickAddFunds}
                 onEdit={setEditingItem}
                 onRemove={handleRemove}
+                onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
               <TierColumn
@@ -515,6 +539,7 @@ export default function Home() {
                 onAddFunds={handleQuickAddFunds}
                 onEdit={setEditingItem}
                 onRemove={handleRemove}
+                onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
             </div>
@@ -522,7 +547,12 @@ export default function Home() {
         </section>
 
         <section className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Completed</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-semibold text-slate-900">Completed</h2>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+              {completedItems.length} {completedItems.length === 1 ? "item" : "items"} • Total spent: LKR {completedSpend.toFixed(2)}
+            </span>
+          </div>
           <div className="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
             {loading ? <p className="text-sm text-slate-600">Loading...</p> : null}
             {!loading && completedItems.length === 0 ? (
@@ -570,6 +600,14 @@ export default function Home() {
         />
       ) : null}
 
+      {completingItem ? (
+        <CompleteItemModal
+          item={completingItem}
+          onClose={() => setCompletingItem(null)}
+          onConfirm={handleConfirmComplete}
+        />
+      ) : null}
+
       {allocationAmount !== null ? (
         <AllocateFundsModal
           amount={allocationAmount}
@@ -590,10 +628,11 @@ type TierColumnProps = {
   onAddFunds: (item: Item) => void;
   onEdit: (item: Item) => void;
   onRemove: (item: Item) => void;
+  onComplete: (item: Item) => void;
   nextUpId?: string;
 };
 
-function TierColumn({ title, items, onAddFunds, onEdit, onRemove, nextUpId }: TierColumnProps) {
+function TierColumn({ title, items, onAddFunds, onEdit, onRemove, onComplete, nextUpId }: TierColumnProps) {
   return (
     <div className="space-y-2 rounded-xl bg-slate-50 p-2">
       <h3 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-700">{title}</h3>
@@ -606,6 +645,7 @@ function TierColumn({ title, items, onAddFunds, onEdit, onRemove, nextUpId }: Ti
             onAddFunds={onAddFunds}
             onEdit={onEdit}
             onRemove={onRemove}
+            onComplete={onComplete}
             isNextUp={item._id === nextUpId}
           />
         ))}

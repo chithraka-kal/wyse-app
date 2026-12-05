@@ -9,9 +9,33 @@ type ItemCardProps = {
   onRemove?: (item: Item) => void;
   onAddFunds?: (item: Item) => void;
   onEdit?: (item: Item) => void;
+  onComplete?: (item: Item) => void;
 };
 
-export default function ItemCard({ item, isNextUp, onStartSaving, onRemove, onAddFunds, onEdit }: ItemCardProps) {
+export default function ItemCard({ item, isNextUp, onStartSaving, onRemove, onAddFunds, onEdit, onComplete }: ItemCardProps) {
+  const completeButton = onComplete ? (
+    <button
+      type="button"
+      onClick={() => onComplete(item)}
+      title="Mark as completed"
+      aria-label="Mark as completed"
+      className="inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        className="h-4 w-4"
+        aria-hidden="true"
+      >
+        <path
+          fillRule="evenodd"
+          d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+          clipRule="evenodd"
+        />
+      </svg>
+    </button>
+  ) : null;
 
   return (
     <article className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -60,6 +84,7 @@ export default function ItemCard({ item, isNextUp, onStartSaving, onRemove, onAd
           >
             Remove
           </button>
+          {completeButton}
         </div>
       ) : item.zone === 'wishlist' ? (
         <div className="flex flex-wrap gap-2">
@@ -84,6 +109,7 @@ export default function ItemCard({ item, isNextUp, onStartSaving, onRemove, onAd
           >
             Remove
           </button>
+          {completeButton}
         </div>
       ) : (
         <>
@@ -110,6 +136,7 @@ export default function ItemCard({ item, isNextUp, onStartSaving, onRemove, onAd
             >
               Remove
             </button>
+            {completeButton}
             {item.priority === 1 ? (
               <span className="inline-flex items-center gap-1.5 text-sm text-amber-600">
                 <span className="h-2 w-2 rounded-full bg-amber-400" /> Urgent
