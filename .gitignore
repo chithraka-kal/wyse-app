@@ -43,3 +43,11 @@ next-env.d.ts
 # local sqlite
 *.db
 *.db-journal
+
+# local migration backups
+backups/
+
+# build output
+.netlify/
+build/
+.svelte-kit/

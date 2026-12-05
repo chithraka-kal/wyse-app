@@ -73,3 +73,22 @@ Wyse - App/
    npm run check
    npm run build
    ```
+
+---
+
+## Authentication
+
+Username/password accounts with per-user data isolation. Passwords use PBKDF2-SHA512 (same parameters as the old Next.js app, so migrated users keep their passwords). Sessions are HMAC-signed `wyse_session` cookies; `hooks.server.ts` redirects unauthenticated users to `/login`. Set `SESSION_SECRET` (falls back to `ADMIN_SECRET`).
+
+## Features
+
+Flash / Wishlist / Saving For (Big, Medium, Small tiers) / Completed (count, total spend, `completedAt`), Buy Next recommendation, edit / complete / remove modals, income logging with allocation, Funds history page (`/funds`), drag-and-drop Boards (`/boards`), and Gemini AI endpoints (`/api/ai/categorise`, `/interrogate`, `/allocate`) that fall back gracefully when AI is unavailable. Optional `GEMINI_MODEL` (default `gemini-2.0-flash`).
+
+## Migrating data from MongoDB
+
+```bash
+node scripts/migrate-mongo.mjs --dry-run   # preview counts, writes a JSON backup to backups/ (git-ignored)
+node scripts/migrate-mongo.mjs             # import into Turso
+```
+
+Reads `MONGODB_URI` (read-only) and imports users, boards, items, funds and allocations into Turso, converting money to integer minor units and mapping old zone/tier/status names. It is idempotent (rows keyed by `legacy_id`), so re-running skips existing rows. `backups/` contains password hashes - keep it private.

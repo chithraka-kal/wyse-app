@@ -5,7 +5,9 @@ export const users = sqliteTable('users', {
   username: text('username').notNull().unique(),
   displayName: text('display_name').notNull(),
   passwordHash: text('password_hash').notNull(),
+  passwordSalt: text('password_salt').notNull().default(''),
   createdAt: text('created_at').notNull(),
+  legacyId: text('legacy_id').unique(),
 });
 
 export const boards = sqliteTable('boards', {
@@ -13,6 +15,7 @@ export const boards = sqliteTable('boards', {
   userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   createdAt: text('created_at').notNull(),
+  legacyId: text('legacy_id').unique(),
 });
 
 export const items = sqliteTable('items', {
@@ -56,4 +59,14 @@ export const fundAllocations = sqliteTable('fund_allocations', {
     .notNull()
     .references(() => items.id, { onDelete: 'cascade' }),
   amountMinor: integer('amount_minor').notNull(),
+});
+
+export const agentLogs = sqliteTable('agent_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  type: text('type', { enum: ['interrogate', 'allocate', 'categorise'] }).notNull(),
+  itemId: integer('item_id').references(() => items.id, { onDelete: 'set null' }),
+  prompt: text('prompt').notNull().default(''),
+  response: text('response').notNull().default(''),
+  success: integer('success', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
 });
