@@ -4,9 +4,11 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import AddItemModal from "@/components/AddItemModal";
 import AllocateFundsModal from "@/components/AllocateFundsModal";
+import AmountInputModal from "@/components/AmountInputModal";
 import CompleteItemModal from "@/components/CompleteItemModal";
 import EditItemModal from "@/components/EditItemModal";
 import ItemCard from "@/components/ItemCard";
+import RemoveItemModal from "@/components/RemoveItemModal";
 import { getBuyNextItem } from "@/lib/buyNext";
 import { Fund, Item } from "@/types/wyse";
 
@@ -25,6 +27,9 @@ export default function Home() {
   const [showAddItem, setShowAddItem] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [completingItem, setCompletingItem] = useState<Item | null>(null);
+  const [removingItem, setRemovingItem] = useState<Item | null>(null);
+  const [showIncomePrompt, setShowIncomePrompt] = useState(false);
+  const [quickAddFundsItem, setQuickAddFundsItem] = useState<Item | null>(null);
   const [allocationAmount, setAllocationAmount] = useState<number | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -67,7 +72,11 @@ export default function Home() {
     () =>
       items
         .filter((item) => item.status === "done")
-        .sort((a, b) => +new Date(b.addedAt) - +new Date(a.addedAt)),
+        .sort(
+          (a, b) =>
+            +new Date(b.completedAt || b.addedAt) -
+            +new Date(a.completedAt || a.addedAt),
+        ),
     [items],
   );
 
@@ -256,12 +265,13 @@ export default function Home() {
     await loadItems();
   }
 
-  async function handleRemove(item: Item) {
+  async function handleConfirmRemove(item: Item) {
     await fetch(`/api/items/${item._id}`, {
       method: "DELETE",
       headers: {},
     });
 
+    setRemovingItem(null);
     await loadItems();
   }
 
@@ -278,28 +288,11 @@ export default function Home() {
     await loadItems();
   }
 
-  async function handleOpenAllocateModal() {
-    const amountInput = window.prompt("How much income do you want to log?", "100");
-    if (!amountInput) return;
-
-    const amount = Number(amountInput);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      alert("Please enter a valid amount.");
-      return;
-    }
-
-    setAllocationAmount(amount);
+  function handleOpenAllocateModal() {
+    setShowIncomePrompt(true);
   }
 
-  async function handleQuickAddFunds(item: Item) {
-    const amountInput = window.prompt(`Add funds to ${item.name}`, "25");
-    if (!amountInput) return;
-
-    const amount = Number(amountInput);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      alert("Please enter a valid amount.");
-      return;
-    }
+  async function handleQuickAddFunds(item: Item, amount: number) {
 
     const fundRes = await fetch("/api/funds", {
       method: "POST",
@@ -485,7 +478,7 @@ export default function Home() {
                   item={item}
                   onStartSaving={handleStartSaving}
                   onEdit={setEditingItem}
-                  onRemove={handleRemove}
+                  onRemove={setRemovingItem}
                   onComplete={setCompletingItem}
                 />
               ))}
@@ -505,7 +498,7 @@ export default function Home() {
                   item={item}
                   onStartSaving={handleStartSaving}
                   onEdit={setEditingItem}
-                  onRemove={handleRemove}
+                  onRemove={setRemovingItem}
                   onComplete={setCompletingItem}
                 />
               ))}
@@ -518,27 +511,27 @@ export default function Home() {
               <TierColumn
                 title="Big"
                 items={bigItems}
-                onAddFunds={handleQuickAddFunds}
+                onAddFunds={setQuickAddFundsItem}
                 onEdit={setEditingItem}
-                onRemove={handleRemove}
+                onRemove={setRemovingItem}
                 onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
               <TierColumn
                 title="Medium"
                 items={mediumItems}
-                onAddFunds={handleQuickAddFunds}
+                onAddFunds={setQuickAddFundsItem}
                 onEdit={setEditingItem}
-                onRemove={handleRemove}
+                onRemove={setRemovingItem}
                 onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
               <TierColumn
                 title="Small"
                 items={smallItems}
-                onAddFunds={handleQuickAddFunds}
+                onAddFunds={setQuickAddFundsItem}
                 onEdit={setEditingItem}
-                onRemove={handleRemove}
+                onRemove={setRemovingItem}
                 onComplete={setCompletingItem}
                 nextUpId={nextUpItem?._id}
               />
@@ -569,6 +562,9 @@ export default function Home() {
                     <h3 className="text-sm font-semibold text-slate-900">{item.name}</h3>
                     <p className="text-xs text-slate-600">
                       LKR {item.price.toFixed(2)} • Funded LKR {item.funded.toFixed(2)}
+                      {item.completedAt
+                        ? ` • Completed ${new Date(item.completedAt).toLocaleDateString()}`
+                        : ""}
                     </p>
                   </div>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
@@ -605,6 +601,43 @@ export default function Home() {
           item={completingItem}
           onClose={() => setCompletingItem(null)}
           onConfirm={handleConfirmComplete}
+        />
+      ) : null}
+
+      {removingItem ? (
+        <RemoveItemModal
+          item={removingItem}
+          onClose={() => setRemovingItem(null)}
+          onConfirm={handleConfirmRemove}
+        />
+      ) : null}
+
+      {showIncomePrompt ? (
+        <AmountInputModal
+          title="Log Income"
+          description="How much income do you want to log?"
+          defaultValue="100"
+          confirmLabel="Continue"
+          onClose={() => setShowIncomePrompt(false)}
+          onSubmit={(amount) => {
+            setShowIncomePrompt(false);
+            setAllocationAmount(amount);
+          }}
+        />
+      ) : null}
+
+      {quickAddFundsItem ? (
+        <AmountInputModal
+          title="Add Savings"
+          description={`Add funds to ${quickAddFundsItem.name}`}
+          defaultValue="25"
+          confirmLabel="Add Savings"
+          onClose={() => setQuickAddFundsItem(null)}
+          onSubmit={async (amount) => {
+            const target = quickAddFundsItem;
+            setQuickAddFundsItem(null);
+            await handleQuickAddFunds(target, amount);
+          }}
         />
       ) : null}
 

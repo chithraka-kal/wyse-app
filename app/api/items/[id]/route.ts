@@ -61,6 +61,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       }
     }
 
+    // Set completedAt when marking an item as done
+    if (updates.status === 'done' && updates.completedAt === undefined) {
+      updates.completedAt = new Date();
+    }
+
     const query: Record<string, unknown> = { _id: id };
     if (auth && !auth.isAdmin && auth.userId) {
       query.userId = auth.userId;

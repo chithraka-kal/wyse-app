@@ -21,6 +21,7 @@ const ItemSchema = new mongoose.Schema({
   boardId: { type: mongoose.Schema.Types.ObjectId, ref: "Board", default: null },
   boardOrder: { type: Number, default: 0 },
   addedAt: { type: Date, default: Date.now },
+  completedAt: { type: Date, default: null },
 });
 
 export default mongoose.models.Item || mongoose.model("Item", ItemSchema);

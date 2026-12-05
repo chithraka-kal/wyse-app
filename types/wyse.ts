@@ -19,6 +19,7 @@ export type Item = {
   aiSuggested?: boolean;
   tags?: string[];
   addedAt: string;
+  completedAt?: string | null;
   challengeQuestion?: string;
   boardId?: string | null;
   boardOrder?: number;
