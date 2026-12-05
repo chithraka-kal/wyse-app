@@ -1,3 +1,9 @@
 [build]
   command = "npm run build"
   publish = "build"
+
+[build.environment]
+  # This project is SvelteKit (via @sveltejs/adapter-netlify). The legacy
+  # @netlify/plugin-nextjs is still installed in the site's UI settings from
+  # the Next.js era; this tells it to do nothing during builds.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
