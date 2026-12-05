@@ -2,9 +2,9 @@ import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db/client';
 import { agentLogs } from '$lib/server/db/schema';
 
-export async function askGemini(prompt: string, timeoutMs = 8000): Promise<string | null> {
+export async function askGemini(prompt: string, timeoutMs = 15000): Promise<string | null> {
   if (!env.GEMINI_API_KEY) return null;
-  const model = env.GEMINI_MODEL || 'gemini-2.0-flash';
+  const model = env.GEMINI_MODEL || 'gemini-flash-latest';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

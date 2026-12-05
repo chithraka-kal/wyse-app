@@ -82,7 +82,7 @@ Username/password accounts with per-user data isolation. Passwords use PBKDF2-SH
 
 ## Features
 
-Flash / Wishlist / Saving For (Big, Medium, Small tiers) / Completed (count, total spend, `completedAt`), Buy Next recommendation, edit / complete / remove modals, income logging with allocation, Funds history page (`/funds`), drag-and-drop Boards (`/boards`), and Gemini AI endpoints (`/api/ai/categorise`, `/interrogate`, `/allocate`) that fall back gracefully when AI is unavailable. Optional `GEMINI_MODEL` (default `gemini-2.0-flash`).
+Flash / Wishlist / Saving For (Big, Medium, Small tiers) / Completed (count, total spend, `completedAt`), Buy Next recommendation, edit / complete / remove modals, income logging with allocation, Funds history page (`/funds`), drag-and-drop Boards (`/boards`), and Gemini AI endpoints (`/api/ai/categorise`, `/interrogate`, `/allocate`) that fall back gracefully when AI is unavailable. Optional `GEMINI_MODEL` (default `gemini-flash-latest`).
 
 ## Migrating data from MongoDB
 
